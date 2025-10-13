@@ -35,7 +35,7 @@ const Footer = () => {
         </div>
     </div>
     <p className="pt-4 text-center text-xs md:text-sm pb-5">
-        Copyright 2025 © Ajay kumar. All Right Reserved.
+        Copyright 2025 © Ajay kumar. All Rights Reserved.
     </p>
 </footer>
   )
