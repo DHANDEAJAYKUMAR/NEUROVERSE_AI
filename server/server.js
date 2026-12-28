@@ -1,4 +1,5 @@
 import './configs/settings.js'   // first, so that all other files get their settings
+import { createServer } from 'node:http'
 import express from 'express'
 import cors from 'cors'
 import { clerkMiddleware } from '@clerk/express'
@@ -11,6 +12,7 @@ import { errorHandler, notFound } from './middlewares/error.js'
 export const config = { maxDuration: 60 }
 
 const app = express()
+const server = createServer(app)
 
 app.use(cors())
 app.use(express.json())
@@ -29,6 +31,10 @@ app.use('/api/user', userRouter)
 app.use(notFound)
 app.use(errorHandler)
 
-const PORT = process.env.PORT || 3000
+// Vercel starts the server by itself. On your computer we start it here.
+if (!process.env.VERCEL) {
+    const PORT = process.env.PORT || 3000
+    server.listen(PORT, () => console.log('Server is running on port', PORT))
+}
 
-app.listen(PORT, () => console.log('Server is running on port', PORT))
+export default server
