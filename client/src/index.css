@@ -1,18 +1,63 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
 @import "tailwindcss";
+@import "@fontsource-variable/rubik";
+@import "@fontsource-variable/literata";
 
-*{
-    font-family: "Outfit", sans-serif;
+/* Colours, fonts and shapes of the whole site. Change them here and every page changes. */
+@theme {
+    --font-sans: "Rubik Variable", sans-serif;
+    --font-reading: "Literata Variable", serif;
+
+    --color-brand: #3565fe;
+    --color-ink: #14204a;
+    --color-soft: #53618b;
+    --color-line: #d8e0f4;
+    --color-paper: #f3f6ff;
+
+    /* Two sharp and two round corners, like a petal of the logo. */
+    --radius-petal: 4px 22px;
+    --radius-leaf: 3px 13px;
 }
 
-@theme{
-    --color-primary: #5044E5;
+@layer base {
+    body {
+        @apply bg-white text-ink antialiased;
+    }
+
+    button:not(:disabled), [role="radio"] {
+        cursor: pointer;
+    }
+
+    :focus-visible {
+        outline: 3px solid #14204a;
+        outline-offset: 2px;
+    }
 }
 
-.reset-tw, .reset-tw *{
-    all: revert !important;
+/* Text made by the AI is shown in a book font, because people read it like a page. */
+.reading {
+    font-family: var(--font-reading);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+.reading h1, .reading h2, .reading h3 { font-weight: 650; line-height: 1.25; margin: 1.5em 0 0.5em; }
+.reading h1 { font-size: 1.6em; }
+.reading h2 { font-size: 1.25em; }
+.reading h3 { font-size: 1.08em; }
+.reading > :first-child { margin-top: 0; }
+.reading p { margin: 0 0 1em; }
+.reading ul, .reading ol { margin: 0 0 1em; padding-left: 1.4em; }
+.reading ul { list-style: disc; }
+.reading ol { list-style: decimal; }
+.reading li { margin: 0.35em 0; }
+
+/* Small squares behind transparent images. */
+.squares {
+    background: conic-gradient(#e3e9f8 25%, white 0 50%, #e3e9f8 0 75%, white 0) 0 0 / 24px 24px;
 }
 
-.cl-drawerRoot{
-    z-index: 10;
+.turn { animation: turn 7s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
 }

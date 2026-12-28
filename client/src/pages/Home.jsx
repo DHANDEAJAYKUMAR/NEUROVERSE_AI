@@ -1,23 +1,32 @@
-import React from 'react'
+import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Hero from '../components/Hero'
-
-import Testimonial from '../components/Testimonial'
-import Plan from '../components/Plan'
+import Samples from '../components/Samples'
+import Steps from '../components/Steps'
+import Plans from '../components/Plans'
 import Footer from '../components/Footer'
-import AITools from '../components/AITools'
 
 const Home = () => {
-  return (
-    <>
-      <Navbar/>
-      <Hero/>
-      <AITools/>
-      <Testimonial/>
-      <Plan/>
-      <Footer/>
-    </>
-  )
+    const { hash } = useLocation()
+
+    // A link like /#plans from another page opens the home page at that part.
+    useEffect(() => {
+        document.getElementById(hash.slice(1))?.scrollIntoView()
+    }, [hash])
+
+    return (
+        <>
+            <Navbar />
+            <main>
+                <Hero />
+                <Samples />
+                <Steps />
+                <Plans />
+            </main>
+            <Footer />
+        </>
+    )
 }
 
 export default Home

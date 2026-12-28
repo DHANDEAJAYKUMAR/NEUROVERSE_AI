@@ -1,107 +1,45 @@
-import axios from 'axios';
-import { Hash, Sparkles } from 'lucide-react'
-import React, { useState } from 'react'
-import Markdown from 'react-markdown'
-import toast from 'react-hot-toast'
-import { useAuth } from '@clerk/clerk-react';
+import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { tools } from '../tools'
+import { useTool } from '../lib/useTool'
+import ToolLayout from '../components/ToolLayout'
+import TextBox from '../components/TextBox'
+import Choices from '../components/Choices'
+import { CopyButton } from '../components/ActionButtons'
 
-axios.defaults.baseURL = import.meta.env.VITE_BASE_URL;
+const categories = ['General', 'Technology', 'Business', 'Health', 'Lifestyle', 'Education', 'Travel', 'Food']
+    .map((name) => ({ value: name, text: name }))
 
 const BlogTitle = () => {
+    const [params] = useSearchParams()
+    const [keyword, setKeyword] = useState(params.get('text') || '')
+    const [category, setCategory] = useState('General')
+    const state = useTool('/api/ai/generate-blog-title')
 
-  const blogCategories = ['General', 'Technology', 'Business', 'Health', 'Lifestyle',
-    'Education', 'Travel', 'Food']
+    // The server sends "1. First title", one title on each line.
+    const titles = state.content.split('\n').map((line) => line.replace(/^\d+\. /, ''))
 
-  const [selectedCatgory, setSelectedCategory] = useState('General')
-  const [input, setInput] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [content, setContent] = useState('')
-
-  const { getToken } = useAuth()
-
-  const onSubmitHandler = async (e) => {
-    e.preventDefault();
-    try {
-      setLoading(true)
-      const prompt = `Generate a blog title for the keyword ${input} in the category
-            ${selectedCatgory}`
-
-      const { data } = await axios.post('/api/ai/generate-blog-title', { prompt },
-        { headers: { Authorization: `Bearer ${await getToken()}` } })
-
-      if (data.success) {
-        setContent(data.content)
-      } else {
-        toast.error(data.message)
-      }
-    } catch (error) {
-      toast.error(error.message)
-    }
-    setLoading(false)
-  }
-
-  return (
-    <div className='h-full overflow-y-scroll p-6 flex items-start flex-wrap gap-4 text-slate-700'>
-      
-      <form onSubmit={onSubmitHandler} className='w-full max-w-lg p-4 bg-white rounded-lg border border-gray-200'>
-        <div className='flex items-center gap-3'>
-          <Sparkles className='w-6 text-[#8E37EB]' />
-          <h1 className='text-xl font-semibold'>AI Title Generator</h1>
-        </div>
-        <p className='mt-6 text-sm font-medium'>Keyword</p>
-
-        <input onChange={(e) => setInput(e.target.value)} value={input}
-          type="text" className='w-full p-2 px-3 mt-2 outline-none text-sm rounded-md
-            border border-gray-300' placeholder='The future of artificial intelligence is...'
-          required />
-
-        <p className='mt-4 text-sm font-medium'>Category</p>
-
-        <div className='mt-3 flex gap-3 flex-wrap sm:max-w-9/11'>
-          {blogCategories.map((item) => (
-            <span onClick={() => setSelectedCategory(item)}
-              className={`text-xs px-4 py-1 border rounded-full cursor-pointer
-                   ${selectedCatgory === item ? 'bg-purple-50 text-purple-700' :
-                  'text-gray-500 border-gray-300'}`} key={item}>
-              {item}</span>
-          ))}
-        </div>
-        <br />
-        <button disabled={loading} className='w-full flex justify-center items-center gap-2 bg-gradient-to-r
-              from-[#C341F6] to-[#8E37EB] text-white px-4 py-2 mt-6 text-sm rounded-lg
-              cursor-pointer'>
-          {loading ? <span className='w-4 h-4 my-1 rounded-full border-2 border-t-transparent
-              animate-spin'></span> : <Hash className='w-5' />}
-          Generate title
-        </button>
-      </form>
-      
-      <div className='w-full max-w-lg p-4 bg-white rounded-lg flex flex-col border border-gray-200
-          min-h-96'>
-        <div className='flex items-center gap-3'>
-          <Hash className='w-5 h-5 text-[#8E37EB]' />
-          <h1 className='text-xl font-semibold'>Generated title</h1>
-        </div>
-
-        {!content ? (
-          <div className='flex-1 flex justify-center items-center'>
-            <div className='text-sm flex flex-col items-center gap-5 text-gray-400'>
-              <Hash className='w-9 h-9' />
-              <p>Enter a topic and click "Generate title" to get started</p>
-            </div>
-          </div>
-        ) : (
-          <div>
-            <div className='mt-3 h-full overflow-y-scroll text-sm text-slate-600'>
-              <div className='reset-tw'>
-                <Markdown>{content}</Markdown>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  )
+    return (
+        <ToolLayout
+            tool={tools.titles}
+            state={state}
+            canSubmit={keyword.trim()}
+            onSubmit={() => state.run({ keyword, category }, keyword)}
+            result={
+                <ul className='divide-y divide-line'>
+                    {titles.map((title) => (
+                        <li key={title} className='flex items-center justify-between gap-4 py-4 first:pt-0'>
+                            <span className='font-reading text-lg leading-snug font-semibold'>{title}</span>
+                            <CopyButton text={title} />
+                        </li>
+                    ))}
+                </ul>
+            }
+        >
+            <TextBox label={tools.titles.question} value={keyword} onChange={setKeyword} examples={tools.titles.examples} maxLength={100} />
+            <Choices label='Category' options={categories} value={category} onChange={setCategory} />
+        </ToolLayout>
+    )
 }
 
 export default BlogTitle

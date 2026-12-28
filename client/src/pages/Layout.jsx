@@ -1,38 +1,35 @@
-import React from 'react'
-import { Outlet, useNavigate } from 'react-router-dom'
-import { assets } from '../assets/assets'
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
+import ErrorBoundary from '../components/ErrorBoundary'
+import Logo from '../components/Logo'
 import Sidebar from '../components/Sidebar'
-import { SignIn, useUser } from '@clerk/clerk-react'
 
+// Frame of every page under /ai: side menu on the left, the page on the right.
 const Layout = () => {
-  const navigate = useNavigate()
-  const [sidebar, setSidebar] = useState(false)
-  const { isSignedIn } = useUser()
+    const [menuOpen, setMenuOpen] = useState(false)
+    const { pathname } = useLocation()
 
-  return isSignedIn ? (
-    <div className='flex flex-col items-start justify-start h-screen'>
-      <nav className='w-full px-8 min-h-14 flex items-center justify-between border-b border-gray-200'>
-        <img src={assets.logo} alt="" onClick={() => navigate('/')} className='cursor-pointer
-        w-32 sm:w-44' />
-        {
-          sidebar ? <X onClick={() => setSidebar(false)} className='w-6 h-6 text-gray-600 sm:hidden' />
-            : <Menu onClick={() => setSidebar(true)} className='w-6 h-6 text-gray-600 sm:hidden' />
-        }
-      </nav>
-      <div className='flex-1 w-full flex h-[calc(100vh-64px)]'>
-        <Sidebar sidebar={sidebar} setSidebar={setSidebar} />
-        <div className='flex-1 bg-[#F4F7FB]'>
-          <Outlet />
+    return (
+        <div className='min-h-screen bg-paper lg:flex'>
+            <header className='sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line bg-white px-4 lg:hidden'>
+                <Logo />
+                <button onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label={menuOpen ? 'Close menu' : 'Open menu'} className='p-2'>
+                    {menuOpen ? <X /> : <Menu />}
+                </button>
+            </header>
+
+            <Sidebar open={menuOpen} close={() => setMenuOpen(false)} />
+
+            <main className='min-w-0 flex-1'>
+                <ErrorBoundary key={pathname}>
+                    <Suspense>
+                        <Outlet />
+                    </Suspense>
+                </ErrorBoundary>
+            </main>
         </div>
-      </div>
-    </div>
-  ) : (
-    <div className='flex items-center justify-center h-screen'>
-      <SignIn />
-    </div>
-  )
+    )
 }
 
 export default Layout

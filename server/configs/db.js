@@ -1,5 +1,12 @@
-import {neon} from '@neondatabase/serverless'
+import { neon } from '@neondatabase/serverless'
 
-const sql = neon(`${process.env.DATABASE_URL}`);
+let connection
 
-export default sql;
+// Used like this: await sql`SELECT * FROM creations WHERE id = ${id}`
+// The values inside ${} are sent separately from the query, so SQL injection is not possible.
+const sql = (query, ...values) => {
+    connection = connection || neon(process.env.DATABASE_URL)
+    return connection(query, ...values)
+}
+
+export default sql
