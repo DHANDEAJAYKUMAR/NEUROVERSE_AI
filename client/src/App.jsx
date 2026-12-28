@@ -17,12 +17,12 @@ const ReviewResume = lazy(() => import('./pages/ReviewResume'))
 const Community = lazy(() => import('./pages/Community'))
 
 const App = () => {
-    const { pathname, hash } = useLocation()
+    const { pathname } = useLocation()
 
     // Every new page starts from the top. A link like /#plans goes to its own part instead.
     useEffect(() => {
-        if (!hash) window.scrollTo(0, 0)
-    }, [pathname, hash])
+        if (!window.location.hash) window.scrollTo({ top: 0, behavior: 'instant' })
+    }, [pathname])
 
     return (
         <ErrorBoundary>

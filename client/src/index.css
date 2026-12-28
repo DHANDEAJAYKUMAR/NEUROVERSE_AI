@@ -58,6 +58,11 @@
 .turn { animation: turn 7s linear infinite; }
 @keyframes turn { to { transform: rotate(360deg); } }
 
+/* Scrolling inside a page is smooth, for example when the logo or a menu link is pressed. */
+@media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
 }
